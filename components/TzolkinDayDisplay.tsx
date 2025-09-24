@@ -4,15 +4,28 @@ import { TzolkinDay } from '~/lib/tzolkin';
 
 interface TzolkinDayDisplayProps {
   tzolkinDay: TzolkinDay;
+  date?: Date;
 }
 
-export function TzolkinDayDisplay({ tzolkinDay }: TzolkinDayDisplayProps) {
+export function TzolkinDayDisplay({ tzolkinDay, date }: TzolkinDayDisplayProps) {
   const { dayNumber, signature, galacticTone, solarSeal, guide, ally, challenge, occult } = tzolkinDay;
+
+  const formatDate = (date: Date) => {
+    return date.toLocaleDateString('en-US', { 
+      weekday: 'long', 
+      year: 'numeric', 
+      month: 'long', 
+      day: 'numeric' 
+    });
+  };
 
   return (
     <View style={styles.container}>
-      {/* Day Number */}
+      {/* Date and Day Number */}
       <View style={styles.dayNumberContainer}>
+        {date && (
+          <Text style={styles.dateText}>{formatDate(date)}</Text>
+        )}
         <Text style={styles.dayNumber}>Day {dayNumber}</Text>
       </View>
 
@@ -85,6 +98,12 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 4,
     elevation: 3,
+  },
+  dateText: {
+    fontSize: 14,
+    color: '#7f8c8d',
+    marginBottom: 8,
+    textAlign: 'center',
   },
   dayNumber: {
     fontSize: 18,
