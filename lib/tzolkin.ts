@@ -97,7 +97,7 @@ export function getGalacticTone(dayNumber: number): GalacticTone {
 }
 
 // Calculate the guide, ally, challenge, and occult seals
-export function calculateSupportingSeals(solarSeal: SolarSeal): {
+export function calculateSupportingSeals(solarSeal: SolarSeal, galacticToneNumber: number): {
   guide: SolarSeal;
   ally: SolarSeal;
   challenge: SolarSeal;
@@ -114,38 +114,36 @@ export function calculateSupportingSeals(solarSeal: SolarSeal): {
   const allyIndex = (allyNumber - 1 + 20) % 20; // Ensure positive index
   const ally = SOLAR_SEALS[allyIndex];
   
-  // Guide: based on the formula provided
-  let guideNumber: number;
-  if (sealNumber === 1 || sealNumber === 6 || sealNumber === 11) {
-    // 1, 6, 11 is guided by itself
-    guideNumber = sealNumber;
-  } else if (sealNumber === 2 || sealNumber === 7 || sealNumber === 12) {
-    // 2, 7, 12 add 12
-    guideNumber = (sealNumber + 12 - 1) % 20 + 1;
-  } else if (sealNumber === 3 || sealNumber === 8 || sealNumber === 13) {
-    // 3, 8, 13 add 4
-    guideNumber = (sealNumber + 4 - 1) % 20 + 1;
-  } else if (sealNumber === 4 || sealNumber === 9) {
-    // 4, 9 add 16 (or subtract 4)
-    // For 4: 4 + 16 = 20, but we want 16 (Yellow Warrior)
-    // So we need to subtract 4: 4 - 4 = 0, but we want 16
-    // Let's try: 4 + 12 = 16
-    guideNumber = (sealNumber + 12 - 1) % 20 + 1;
-  } else if (sealNumber === 5 || sealNumber === 10) {
-    // 5, 10 add 8
-    guideNumber = (sealNumber + 8 - 1) % 20 + 1;
-  } else {
-    // For remaining numbers (14-20), use similar pattern
-    guideNumber = (sealNumber + 12 - 1) % 20 + 1;
-  }
-  const guide = SOLAR_SEALS[guideNumber - 1];
-  
   // Occult: same distance to top or bottom, looking for the opposite
   // Calculate distance from current position to end (20)
   const distanceToEnd = 20 - sealNumber;
   // The occult is at the same distance from the beginning
   const occultNumber = distanceToEnd + 1;
   const occult = SOLAR_SEALS[occultNumber - 1];
+  
+  // Guide: based on the galactic tone number (day in wavespell)
+  // The guide is determined by which day of the 13-day wavespell you were born on
+  let guideNumber: number;
+  if (galacticToneNumber === 1 || galacticToneNumber === 6 || galacticToneNumber === 11) {
+    // 1, 6, 11 is guided by itself
+    guideNumber = sealNumber;
+  } else if (galacticToneNumber === 2 || galacticToneNumber === 7 || galacticToneNumber === 12) {
+    // 2, 7, 12 add 12
+    guideNumber = (sealNumber + 12 - 1) % 20 + 1;
+  } else if (galacticToneNumber === 3 || galacticToneNumber === 8 || galacticToneNumber === 13) {
+    // 3, 8, 13 add 4
+    guideNumber = (sealNumber + 4 - 1) % 20 + 1;
+  } else if (galacticToneNumber === 4 || galacticToneNumber === 9) {
+    // 4, 9 add 16 (or subtract 4)
+    guideNumber = (sealNumber + 16 - 1) % 20 + 1;
+  } else if (galacticToneNumber === 5 || galacticToneNumber === 10) {
+    // 5, 10 add 8
+    guideNumber = (sealNumber + 8 - 1) % 20 + 1;
+  } else {
+    // Fallback - shouldn't happen with 13 tones
+    guideNumber = sealNumber;
+  }
+  const guide = SOLAR_SEALS[guideNumber - 1];
   
   return { guide, ally, challenge, occult };
 }
@@ -155,7 +153,7 @@ export function getTzolkinDay(date: Date): TzolkinDay {
   const dayNumber = calculateTzolkinDay(date) + 1; // Convert to 1-based
   const galacticTone = getGalacticTone(dayNumber);
   const solarSeal = getSolarSeal(dayNumber);
-  const { guide, ally, challenge, occult } = calculateSupportingSeals(solarSeal);
+  const { guide, ally, challenge, occult } = calculateSupportingSeals(solarSeal, galacticTone.number);
   
   // Extract the name part from the solar seal (e.g., "Seed" from "Yellow Seed")
   const sealName = solarSeal.name.split(' ').slice(1).join(' ');
