@@ -71,17 +71,49 @@ export const GALACTIC_TONES: GalacticTone[] = [
   { number: 13, name: "Cosmic", function: "Endure", power: "Presence", action: "Transcend" }
 ];
 
-// Calculate the Tzolkin day number from a given date
-// The Tzolkin calendar starts on July 26, 1987 (day 0)
-// Note: There appears to be a 23-day offset in the Dreamspell system
+// Calculate the Dreamspell Tzolk'in day number from a given date
+// Using July 26, 1987 as reference date with leap day adjustment
+// The Galactic Calendar skips February 29th (leap day) to maintain balance
 export function calculateTzolkinDay(date: Date): number {
-  const startDate = new Date(1987, 6, 26); // July 26, 1987 (month is 0-indexed)
-  const timeDiff = date.getTime() - startDate.getTime();
-  const daysDiff = Math.floor(timeDiff / (1000 * 60 * 60 * 24));
+  const referenceDate = new Date(1987, 6, 26); // July 26, 1987
   
-  // Tzolkin cycle is 260 days, with a 23-day offset for Dreamspell system
-  const offset = 23;
-  return ((daysDiff + offset) % 260 + 260) % 260;
+  // Calculate the number of leap days to skip between reference and target date
+  const leapDaysToSkip = countLeapDays(referenceDate, date);
+  
+  // Calculate days since July 26, 1987, then subtract leap days
+  const timeDiff = date.getTime() - referenceDate.getTime();
+  const daysDiff = Math.floor(timeDiff / (1000 * 60 * 60 * 24));
+  const adjustedDays = daysDiff - leapDaysToSkip;
+  
+  // Apply offset to match Dreamspell system
+  const offset = 33;
+  const tzolkinDay = ((adjustedDays + offset) % 260 + 260) % 260;
+  return tzolkinDay;
+}
+
+// Count leap days between two dates (February 29th occurrences)
+function countLeapDays(startDate: Date, endDate: Date): number {
+  let leapDays = 0;
+  const startYear = startDate.getFullYear();
+  const endYear = endDate.getFullYear();
+  
+  for (let year = startYear; year <= endYear; year++) {
+    if (isLeapYear(year)) {
+      const leapDay = new Date(year, 1, 29); // February 29th
+      
+      // Only count if the leap day is between our date range
+      if (leapDay >= startDate && leapDay <= endDate) {
+        leapDays++;
+      }
+    }
+  }
+  
+  return leapDays;
+}
+
+// Check if a year is a leap year
+function isLeapYear(year: number): boolean {
+  return (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
 }
 
 // Get the solar seal for a given day number (1-260)
