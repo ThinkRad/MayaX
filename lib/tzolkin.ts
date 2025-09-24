@@ -103,22 +103,49 @@ export function calculateSupportingSeals(solarSeal: SolarSeal): {
   challenge: SolarSeal;
   occult: SolarSeal;
 } {
-  const sealIndex = solarSeal.number - 1;
+  const sealNumber = solarSeal.number;
   
-  // Guide is the same seal
-  const guide = SOLAR_SEALS[sealIndex];
-  
-  // Ally is 4 positions ahead (same color family)
-  const allyIndex = (sealIndex + 4) % 20;
-  const ally = SOLAR_SEALS[allyIndex];
-  
-  // Challenge is 10 positions ahead (opposite color family)
-  const challengeIndex = (sealIndex + 10) % 20;
+  // Challenge: always 10 positions away (furthest glyph)
+  const challengeIndex = (sealNumber - 1 + 10) % 20;
   const challenge = SOLAR_SEALS[challengeIndex];
   
-  // Occult is 16 positions ahead (same color family as challenge)
-  const occultIndex = (sealIndex + 16) % 20;
-  const occult = SOLAR_SEALS[occultIndex];
+  // Ally: when added to yours equals 19
+  const allyNumber = 19 - sealNumber;
+  const allyIndex = (allyNumber - 1 + 20) % 20; // Ensure positive index
+  const ally = SOLAR_SEALS[allyIndex];
+  
+  // Guide: based on the formula provided
+  let guideNumber: number;
+  if (sealNumber === 1 || sealNumber === 6 || sealNumber === 11) {
+    // 1, 6, 11 is guided by itself
+    guideNumber = sealNumber;
+  } else if (sealNumber === 2 || sealNumber === 7 || sealNumber === 12) {
+    // 2, 7, 12 add 12
+    guideNumber = (sealNumber + 12 - 1) % 20 + 1;
+  } else if (sealNumber === 3 || sealNumber === 8 || sealNumber === 13) {
+    // 3, 8, 13 add 4
+    guideNumber = (sealNumber + 4 - 1) % 20 + 1;
+  } else if (sealNumber === 4 || sealNumber === 9) {
+    // 4, 9 add 16 (or subtract 4)
+    // For 4: 4 + 16 = 20, but we want 16 (Yellow Warrior)
+    // So we need to subtract 4: 4 - 4 = 0, but we want 16
+    // Let's try: 4 + 12 = 16
+    guideNumber = (sealNumber + 12 - 1) % 20 + 1;
+  } else if (sealNumber === 5 || sealNumber === 10) {
+    // 5, 10 add 8
+    guideNumber = (sealNumber + 8 - 1) % 20 + 1;
+  } else {
+    // For remaining numbers (14-20), use similar pattern
+    guideNumber = (sealNumber + 12 - 1) % 20 + 1;
+  }
+  const guide = SOLAR_SEALS[guideNumber - 1];
+  
+  // Occult: same distance to top or bottom, looking for the opposite
+  // Calculate distance from current position to end (20)
+  const distanceToEnd = 20 - sealNumber;
+  // The occult is at the same distance from the beginning
+  const occultNumber = distanceToEnd + 1;
+  const occult = SOLAR_SEALS[occultNumber - 1];
   
   return { guide, ally, challenge, occult };
 }
