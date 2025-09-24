@@ -1,16 +1,17 @@
 import { Stack } from 'expo-router';
-
-import { StyleSheet, View } from 'react-native';
-
-import { ScreenContent } from '~/components/ScreenContent';
+import { StyleSheet, View, ScrollView } from 'react-native';
+import { TzolkinDayDisplay } from '~/components/TzolkinDayDisplay';
+import { getTodayTzolkinDay } from '~/lib/tzolkin';
 
 export default function Home() {
+  const todayTzolkinDay = getTodayTzolkinDay();
+
   return (
     <>
-      <Stack.Screen options={{ title: 'Tab One' }} />
-      <View style={styles.container}>
-        <ScreenContent path="app/(tabs)/index.tsx" title="Tab One" />
-      </View>
+      <Stack.Screen options={{ title: todayTzolkinDay.signature }} />
+      <ScrollView style={styles.container}>
+        <TzolkinDayDisplay tzolkinDay={todayTzolkinDay} />
+      </ScrollView>
     </>
   );
 }
@@ -18,6 +19,6 @@ export default function Home() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: 24,
+    backgroundColor: '#f8f9fa',
   },
 });

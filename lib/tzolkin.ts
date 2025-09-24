@@ -1,0 +1,152 @@
+// Mayan Tzolkin Calendar and Dreamspell System
+// Based on the 260-day cycle with 20 solar seals and 13 galactic tones
+
+export interface SolarSeal {
+  number: number;
+  name: string;
+  color: string;
+  element: string;
+  power: string;
+  action: string;
+  essence: string;
+}
+
+export interface GalacticTone {
+  number: number;
+  name: string;
+  function: string;
+  power: string;
+  action: string;
+}
+
+export interface TzolkinDay {
+  dayNumber: number;
+  galacticTone: GalacticTone;
+  solarSeal: SolarSeal;
+  signature: string;
+  guide: SolarSeal;
+  ally: SolarSeal;
+  challenge: SolarSeal;
+  occult: SolarSeal;
+}
+
+// The 20 Solar Seals
+export const SOLAR_SEALS: SolarSeal[] = [
+  { number: 1, name: "Red Dragon", color: "Red", element: "Fire", power: "Birth", action: "Nurtures", essence: "Being" },
+  { number: 2, name: "White Wind", color: "White", element: "Air", power: "Spirit", action: "Communicates", essence: "Breath" },
+  { number: 3, name: "Blue Night", color: "Blue", element: "Water", power: "Dreams", action: "Dreams", essence: "Intuition" },
+  { number: 4, name: "Yellow Seed", color: "Yellow", element: "Earth", power: "Flowering", action: "Targets", essence: "Awareness" },
+  { number: 5, name: "Red Serpent", color: "Red", element: "Fire", power: "Life Force", action: "Survives", essence: "Instinct" },
+  { number: 6, name: "White World-Bridger", color: "White", element: "Air", power: "Death", action: "Equalizes", essence: "Opportunity" },
+  { number: 7, name: "Blue Hand", color: "Blue", element: "Water", power: "Accomplishment", action: "Knows", essence: "Healing" },
+  { number: 8, name: "Yellow Star", color: "Yellow", element: "Earth", power: "Elegance", action: "Beautifies", essence: "Art" },
+  { number: 9, name: "Red Moon", color: "Red", element: "Fire", power: "Universal Water", action: "Purifies", essence: "Flow" },
+  { number: 10, name: "White Dog", color: "White", element: "Air", power: "Heart", action: "Loves", essence: "Loyalty" },
+  { number: 11, name: "Blue Monkey", color: "Blue", element: "Water", power: "Magic", action: "Plays", essence: "Illusion" },
+  { number: 12, name: "Yellow Human", color: "Yellow", element: "Earth", power: "Free Will", action: "Influences", essence: "Wisdom" },
+  { number: 13, name: "Red Skywalker", color: "Red", element: "Fire", power: "Space", action: "Explores", essence: "Wakefulness" },
+  { number: 14, name: "White Wizard", color: "White", element: "Air", power: "Timelessness", action: "Enchants", essence: "Receptivity" },
+  { number: 15, name: "Blue Eagle", color: "Blue", element: "Water", power: "Vision", action: "Creates", essence: "Mind" },
+  { number: 16, name: "Yellow Warrior", color: "Yellow", element: "Earth", power: "Intelligence", action: "Questions", essence: "Fearlessness" },
+  { number: 17, name: "Red Earth", color: "Red", element: "Fire", power: "Evolution", action: "Evolves", essence: "Navigation" },
+  { number: 18, name: "White Mirror", color: "White", element: "Air", power: "Endlessness", action: "Reflects", essence: "Order" },
+  { number: 19, name: "Blue Storm", color: "Blue", element: "Water", power: "Self-Generation", action: "Catalyzes", essence: "Energy" },
+  { number: 20, name: "Yellow Sun", color: "Yellow", element: "Earth", power: "Universal Fire", action: "Enlightens", essence: "Life" }
+];
+
+// The 13 Galactic Tones
+export const GALACTIC_TONES: GalacticTone[] = [
+  { number: 1, name: "Magnetic", function: "Attract", power: "Purpose", action: "Unify" },
+  { number: 2, name: "Lunar", function: "Polarize", power: "Challenge", action: "Stabilize" },
+  { number: 3, name: "Electric", function: "Activate", power: "Service", action: "Bond" },
+  { number: 4, name: "Self-Existing", function: "Define", power: "Form", action: "Measure" },
+  { number: 5, name: "Overtone", function: "Empower", power: "Radiance", action: "Command" },
+  { number: 6, name: "Rhythmic", function: "Organize", power: "Equality", action: "Balance" },
+  { number: 7, name: "Resonant", function: "Channel", power: "Attunement", action: "Inspire" },
+  { number: 8, name: "Galactic", function: "Harmonize", power: "Integrity", action: "Model" },
+  { number: 9, name: "Solar", function: "Pulse", power: "Intention", action: "Realize" },
+  { number: 10, name: "Planetary", function: "Perfect", power: "Manifestation", action: "Produce" },
+  { number: 11, name: "Spectral", function: "Dissolve", power: "Liberation", action: "Release" },
+  { number: 12, name: "Crystal", function: "Dedicate", power: "Cooperation", action: "Universalize" },
+  { number: 13, name: "Cosmic", function: "Endure", power: "Presence", action: "Transcend" }
+];
+
+// Calculate the Tzolkin day number from a given date
+// The Tzolkin calendar starts on July 26, 1987 (day 0)
+// Note: There appears to be a 23-day offset in the Dreamspell system
+export function calculateTzolkinDay(date: Date): number {
+  const startDate = new Date(1987, 6, 26); // July 26, 1987 (month is 0-indexed)
+  const timeDiff = date.getTime() - startDate.getTime();
+  const daysDiff = Math.floor(timeDiff / (1000 * 60 * 60 * 24));
+  
+  // Tzolkin cycle is 260 days, with a 23-day offset for Dreamspell system
+  const offset = 23;
+  return ((daysDiff + offset) % 260 + 260) % 260;
+}
+
+// Get the solar seal for a given day number (1-260)
+export function getSolarSeal(dayNumber: number): SolarSeal {
+  const sealIndex = (dayNumber - 1) % 20;
+  return SOLAR_SEALS[sealIndex];
+}
+
+// Get the galactic tone for a given day number (1-260)
+export function getGalacticTone(dayNumber: number): GalacticTone {
+  const toneIndex = (dayNumber - 1) % 13;
+  return GALACTIC_TONES[toneIndex];
+}
+
+// Calculate the guide, ally, challenge, and occult seals
+export function calculateSupportingSeals(solarSeal: SolarSeal): {
+  guide: SolarSeal;
+  ally: SolarSeal;
+  challenge: SolarSeal;
+  occult: SolarSeal;
+} {
+  const sealIndex = solarSeal.number - 1;
+  
+  // Guide is the same seal
+  const guide = SOLAR_SEALS[sealIndex];
+  
+  // Ally is 4 positions ahead (same color family)
+  const allyIndex = (sealIndex + 4) % 20;
+  const ally = SOLAR_SEALS[allyIndex];
+  
+  // Challenge is 10 positions ahead (opposite color family)
+  const challengeIndex = (sealIndex + 10) % 20;
+  const challenge = SOLAR_SEALS[challengeIndex];
+  
+  // Occult is 16 positions ahead (same color family as challenge)
+  const occultIndex = (sealIndex + 16) % 20;
+  const occult = SOLAR_SEALS[occultIndex];
+  
+  return { guide, ally, challenge, occult };
+}
+
+// Get complete Tzolkin day information for a given date
+export function getTzolkinDay(date: Date): TzolkinDay {
+  const dayNumber = calculateTzolkinDay(date) + 1; // Convert to 1-based
+  const galacticTone = getGalacticTone(dayNumber);
+  const solarSeal = getSolarSeal(dayNumber);
+  const { guide, ally, challenge, occult } = calculateSupportingSeals(solarSeal);
+  
+  // Extract the name part from the solar seal (e.g., "Seed" from "Yellow Seed")
+  const sealName = solarSeal.name.split(' ').slice(1).join(' ');
+  const signature = `${solarSeal.color} ${galacticTone.name} ${sealName}`;
+  
+  return {
+    dayNumber,
+    galacticTone,
+    solarSeal,
+    signature,
+    guide,
+    ally,
+    challenge,
+    occult
+  };
+}
+
+// Get today's Tzolkin day
+export function getTodayTzolkinDay(): TzolkinDay {
+  return getTzolkinDay(new Date());
+}
