@@ -4,7 +4,7 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import { TzolkinDay } from '~/lib/tzolkin';
 
 interface DaySelectorProps {
-  tzolkinDay: TzolkinDay;
+  tzolkinDay: TzolkinDay | null;
   date: Date;
   onDateChange: (date: Date) => void;
 }
@@ -30,7 +30,9 @@ export function DaySelector({ tzolkinDay, date, onDateChange }: DaySelectorProps
   return (
     <View style={styles.container}>
       <View style={styles.daySelector}>
-        <Text style={styles.dayNumber}>Day {tzolkinDay.dayNumber}</Text>
+        <Text style={styles.dayNumber}>
+          {tzolkinDay ? `Day ${tzolkinDay.dayNumber}` : 'Day Out of Time'}
+        </Text>
         <TouchableOpacity
           style={styles.datePickerButton}
           onPress={() => setShowDatePicker(true)}

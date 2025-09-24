@@ -71,38 +71,18 @@ export const GALACTIC_TONES: GalacticTone[] = [
   { number: 13, name: "Cosmic", function: "Endure", power: "Presence", action: "Transcend" }
 ];
 
-// Calculate the Dreamspell Tzolk'in day number from a given date
-// Using July 26, 1987 as reference date with leap day adjustment
-// The Galactic Calendar skips February 29th (leap day) to maintain balance
-export function calculateTzolkinDay(date: Date): number {
-  const referenceDate = new Date(1987, 6, 26); // July 26, 1987
-  
-  // Calculate the number of leap days to skip between reference and target date
-  const leapDaysToSkip = countLeapDays(referenceDate, date);
-  
-  // Calculate days since July 26, 1987, then subtract leap days
-  const timeDiff = date.getTime() - referenceDate.getTime();
-  const daysDiff = Math.floor(timeDiff / (1000 * 60 * 60 * 24));
-  const adjustedDays = daysDiff - leapDaysToSkip;
-  
-  // Apply offset to match Dreamspell system
-  const offset = 33;
-  const tzolkinDay = ((adjustedDays + offset) % 260 + 260) % 260;
-  return tzolkinDay;
-}
-
 // Count leap days between two dates (February 29th occurrences)
 function countLeapDays(startDate: Date, endDate: Date): number {
   let leapDays = 0;
-  const startYear = startDate.getFullYear();
-  const endYear = endDate.getFullYear();
+  const startYear = Math.min(startDate.getFullYear(), endDate.getFullYear());
+  const endYear = Math.max(startDate.getFullYear(), endDate.getFullYear());
   
   for (let year = startYear; year <= endYear; year++) {
     if (isLeapYear(year)) {
       const leapDay = new Date(year, 1, 29); // February 29th
       
-      // Only count if the leap day is between our date range
-      if (leapDay >= startDate && leapDay <= endDate) {
+          // Only count if the leap day is between our date range
+          if (leapDay.getTime() >= Math.min(startDate.getTime(), endDate.getTime()) && leapDay.getTime() <= Math.max(startDate.getTime(), endDate.getTime())) {
         leapDays++;
       }
     }
@@ -115,6 +95,49 @@ function countLeapDays(startDate: Date, endDate: Date): number {
 function isLeapYear(year: number): boolean {
   return (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
 }
+
+// Calculate the Dreamspell Tzolk'in day number from a given date
+// July 26, 1987 = Kin 1 (Red Magnetic Dragon)
+// July 25 is always Day Out of Time (no kin)
+// February 29th (leap day) is skipped in Dreamspell
+export function calculateTzolkinDay(date: Date): number {
+  // Check if it's July 25 (Day Out of Time)
+  if (date.getMonth() === 6 && date.getDate() === 25) { // July 25
+    return -1; // Special value for Day Out of Time
+  }
+  
+  const referenceDate = new Date(1987, 6, 26); // July 26, 1987
+  
+  // Calculate days since July 26, 1987
+  const timeDiff = date.getTime() - referenceDate.getTime();
+  let daysDiff = Math.floor(timeDiff / (1000 * 60 * 60 * 24));
+  
+  // In Dreamspell, February 29th is skipped in the Tzolkin cycle
+  // This means we need to adjust the calculation to account for this
+  const leapDaysToSkip = countLeapDays(referenceDate, date);
+  
+  // When going backwards in time, we need to add leap days back
+  // When going forwards in time, we subtract leap days
+  if (date < referenceDate) {
+    daysDiff += leapDaysToSkip; // Going backwards - add leap days back
+  } else {
+    daysDiff -= leapDaysToSkip; // Going forwards - subtract leap days
+  }
+  
+  // Special handling for leap day skipping in Dreamspell
+  // Mar 1st in a leap year gets the same Kin as Feb 29th (the leap day is skipped)
+  if (date.getMonth() === 2 && date.getDate() === 1 && isLeapYear(date.getFullYear())) { // March 1st in a leap year
+    // No adjustment needed - the leap day logic already handles this correctly
+  }
+  
+  // July 26, 1987 was Kin 1, so we start from there
+  // Add offset to match reference Dreamspell app
+  const kin1 = 0; // 0-based index for Kin 1
+  const offset = 33; // Correct offset for Dreamspell calculation
+  const tzolkinDay = ((daysDiff + kin1 + offset) % 260 + 260) % 260;
+  return tzolkinDay;
+}
+
 
 // Get the solar seal for a given day number (1-260)
 export function getSolarSeal(dayNumber: number): SolarSeal {
@@ -181,8 +204,15 @@ export function calculateSupportingSeals(solarSeal: SolarSeal, galacticToneNumbe
 }
 
 // Get complete Tzolkin day information for a given date
-export function getTzolkinDay(date: Date): TzolkinDay {
-  const dayNumber = calculateTzolkinDay(date) + 1; // Convert to 1-based
+export function getTzolkinDay(date: Date): TzolkinDay | null {
+  const tzolkinDay = calculateTzolkinDay(date);
+  
+  // Check if it's Day Out of Time
+  if (tzolkinDay === -1) {
+    return null; // Day Out of Time has no kin
+  }
+  
+  const dayNumber = tzolkinDay + 1; // Convert to 1-based
   const galacticTone = getGalacticTone(dayNumber);
   const solarSeal = getSolarSeal(dayNumber);
   const { guide, ally, challenge, occult } = calculateSupportingSeals(solarSeal, galacticTone.number);
@@ -204,6 +234,6 @@ export function getTzolkinDay(date: Date): TzolkinDay {
 }
 
 // Get today's Tzolkin day
-export function getTodayTzolkinDay(): TzolkinDay {
+export function getTodayTzolkinDay(): TzolkinDay | null {
   return getTzolkinDay(new Date());
 }

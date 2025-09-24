@@ -3,10 +3,14 @@ import { View, Text, StyleSheet, Image } from 'react-native';
 import { TzolkinDay } from '~/lib/tzolkin';
 
 interface TzolkinDayDisplayProps {
-  tzolkinDay: TzolkinDay;
+  tzolkinDay: TzolkinDay | null;
 }
 
 export function TzolkinDayDisplay({ tzolkinDay }: TzolkinDayDisplayProps) {
+  if (!tzolkinDay) {
+    return null; // This shouldn't happen as we handle Day Out of Time in the parent component
+  }
+  
   const { dayNumber, signature, galacticTone, solarSeal, guide, ally, challenge, occult } = tzolkinDay;
 
   // Map seal names to their image files
