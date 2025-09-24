@@ -4,20 +4,10 @@ import { TzolkinDay } from '~/lib/tzolkin';
 
 interface TzolkinDayDisplayProps {
   tzolkinDay: TzolkinDay;
-  date?: Date;
 }
 
-export function TzolkinDayDisplay({ tzolkinDay, date }: TzolkinDayDisplayProps) {
+export function TzolkinDayDisplay({ tzolkinDay }: TzolkinDayDisplayProps) {
   const { dayNumber, signature, galacticTone, solarSeal, guide, ally, challenge, occult } = tzolkinDay;
-
-  const formatDate = (date: Date) => {
-    return date.toLocaleDateString('en-US', { 
-      weekday: 'long', 
-      year: 'numeric', 
-      month: 'long', 
-      day: 'numeric' 
-    });
-  };
 
   // Map seal names to their image files
   const getSealImage = (sealName: string) => {
@@ -48,14 +38,6 @@ export function TzolkinDayDisplay({ tzolkinDay, date }: TzolkinDayDisplayProps) 
 
   return (
     <View style={styles.container}>
-      {/* Date and Day Number */}
-      <View style={styles.dayNumberContainer}>
-        {date && (
-          <Text style={styles.dateText}>{formatDate(date)}</Text>
-        )}
-        <Text style={styles.dayNumber}>Day {dayNumber}</Text>
-      </View>
-
       {/* Seal Cross Pattern */}
       <View style={styles.sealCrossContainer}>
         {/* Guide (Top) */}
@@ -122,29 +104,6 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 20,
     backgroundColor: '#f8f9fa',
-  },
-  dayNumberContainer: {
-    backgroundColor: '#fff',
-    padding: 20,
-    borderRadius: 12,
-    marginBottom: 20,
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  dateText: {
-    fontSize: 14,
-    color: '#7f8c8d',
-    marginBottom: 8,
-    textAlign: 'center',
-  },
-  dayNumber: {
-    fontSize: 18,
-    color: '#2c3e50',
-    fontWeight: '600',
   },
   section: {
     backgroundColor: '#fff',

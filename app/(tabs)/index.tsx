@@ -2,12 +2,15 @@ import { Stack } from 'expo-router';
 import { StyleSheet, View, ScrollView } from 'react-native';
 import { useState } from 'react';
 import { PanGestureHandler, State, GestureHandlerRootView } from 'react-native-gesture-handler';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TzolkinDayDisplay } from '~/components/TzolkinDayDisplay';
+import { DaySelector } from '~/components/DaySelector';
 import { getTzolkinDay } from '~/lib/tzolkin';
 
 export default function Home() {
   const [currentDate, setCurrentDate] = useState(new Date());
   const currentTzolkinDay = getTzolkinDay(currentDate);
+  const insets = useSafeAreaInsets();
 
   const navigateDay = (direction: 'forward' | 'backward') => {
     const newDate = new Date(currentDate);
@@ -40,11 +43,20 @@ export default function Home() {
       <GestureHandlerRootView style={styles.container}>
         <PanGestureHandler onHandlerStateChange={onGestureEvent}>
           <View style={styles.gestureContainer}>
-            <ScrollView style={styles.scrollView}>
-              <TzolkinDayDisplay tzolkinDay={currentTzolkinDay} date={currentDate} />
+            <ScrollView 
+              style={styles.scrollView}
+              contentInset={{ bottom: 90 }}
+              contentInsetAdjustmentBehavior="automatic"
+            >
+              <TzolkinDayDisplay tzolkinDay={currentTzolkinDay} />
             </ScrollView>
           </View>
         </PanGestureHandler>
+        <DaySelector 
+          tzolkinDay={currentTzolkinDay} 
+          date={currentDate} 
+          onDateChange={setCurrentDate} 
+        />
       </GestureHandlerRootView>
     </>
   );
