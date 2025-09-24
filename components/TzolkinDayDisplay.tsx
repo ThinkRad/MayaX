@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, Image } from 'react-native';
 import { TzolkinDay } from '~/lib/tzolkin';
 
 interface TzolkinDayDisplayProps {
@@ -19,6 +19,33 @@ export function TzolkinDayDisplay({ tzolkinDay, date }: TzolkinDayDisplayProps) 
     });
   };
 
+  // Map seal names to their image files
+  const getSealImage = (sealName: string) => {
+    const imageMap: { [key: string]: any } = {
+      'Red Dragon': require('~/assets/dragon.png'),
+      'White Wind': require('~/assets/wind.png'),
+      'Blue Night': require('~/assets/night.png'),
+      'Yellow Seed': require('~/assets/seed.png'),
+      'Red Serpent': require('~/assets/serpent.png'),
+      'White World-Bridger': require('~/assets/worldbridger.png'),
+      'Blue Hand': require('~/assets/hand.png'),
+      'Yellow Star': require('~/assets/star.png'),
+      'Red Moon': require('~/assets/moon.png'),
+      'White Dog': require('~/assets/dog.png'),
+      'Blue Monkey': require('~/assets/monkey.png'),
+      'Yellow Human': require('~/assets/human.png'),
+      'Red Skywalker': require('~/assets/skywalker.png'),
+      'White Wizard': require('~/assets/wizard.png'),
+      'Blue Eagle': require('~/assets/eagle.png'),
+      'Yellow Warrior': require('~/assets/warrior.png'),
+      'Red Earth': require('~/assets/earth.png'),
+      'White Mirror': require('~/assets/mirror.png'),
+      'Blue Storm': require('~/assets/storm.png'),
+      'Yellow Sun': require('~/assets/sun.png'),
+    };
+    return imageMap[sealName];
+  };
+
   return (
     <View style={styles.container}>
       {/* Date and Day Number */}
@@ -27,6 +54,44 @@ export function TzolkinDayDisplay({ tzolkinDay, date }: TzolkinDayDisplayProps) 
           <Text style={styles.dateText}>{formatDate(date)}</Text>
         )}
         <Text style={styles.dayNumber}>Day {dayNumber}</Text>
+      </View>
+
+      {/* Seal Cross Pattern */}
+      <View style={styles.sealCrossContainer}>
+        {/* Guide (Top) */}
+        <View style={styles.guideContainer}>
+          <Text style={styles.sealLabel}>Guide</Text>
+          <Image source={getSealImage(guide.name)} style={styles.sealImage} />
+          <Text style={styles.sealName}>{guide.name}</Text>
+        </View>
+
+        {/* Challenge (Left) and Current Seal (Center) and Ally (Right) */}
+        <View style={styles.middleRow}>
+          <View style={styles.challengeContainer}>
+            <Text style={styles.sealLabel}>Challenge</Text>
+            <Image source={getSealImage(challenge.name)} style={styles.sealImage} />
+            <Text style={styles.sealName}>{challenge.name}</Text>
+          </View>
+
+          <View style={styles.currentSealContainer}>
+            <Text style={styles.currentSealLabel}>Current</Text>
+            <Image source={getSealImage(solarSeal.name)} style={styles.currentSealImage} />
+            <Text style={styles.currentSealName}>{solarSeal.name}</Text>
+          </View>
+
+          <View style={styles.allyContainer}>
+            <Text style={styles.sealLabel}>Ally</Text>
+            <Image source={getSealImage(ally.name)} style={styles.sealImage} />
+            <Text style={styles.sealName}>{ally.name}</Text>
+          </View>
+        </View>
+
+        {/* Occult (Bottom) */}
+        <View style={styles.occultContainer}>
+          <Text style={styles.sealLabel}>Occult</Text>
+          <Image source={getSealImage(occult.name)} style={styles.sealImage} />
+          <Text style={styles.sealName}>{occult.name}</Text>
+        </View>
       </View>
 
       {/* Galactic Tone */}
@@ -47,35 +112,6 @@ export function TzolkinDayDisplay({ tzolkinDay, date }: TzolkinDayDisplayProps) 
         <Text style={styles.sealPower}>Power: {solarSeal.power}</Text>
         <Text style={styles.sealAction}>Action: {solarSeal.action}</Text>
         <Text style={styles.sealEssence}>Essence: {solarSeal.essence}</Text>
-      </View>
-
-      {/* Supporting Seals */}
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Supporting Seals</Text>
-        
-        <View style={styles.supportingSeal}>
-          <Text style={styles.supportingSealTitle}>Guide</Text>
-          <Text style={styles.supportingSealName}>{guide.name}</Text>
-          <Text style={styles.supportingSealColor}>{guide.color}</Text>
-        </View>
-
-        <View style={styles.supportingSeal}>
-          <Text style={styles.supportingSealTitle}>Ally</Text>
-          <Text style={styles.supportingSealName}>{ally.name}</Text>
-          <Text style={styles.supportingSealColor}>{ally.color}</Text>
-        </View>
-
-        <View style={styles.supportingSeal}>
-          <Text style={styles.supportingSealTitle}>Challenge</Text>
-          <Text style={styles.supportingSealName}>{challenge.name}</Text>
-          <Text style={styles.supportingSealColor}>{challenge.color}</Text>
-        </View>
-
-        <View style={styles.supportingSeal}>
-          <Text style={styles.supportingSealTitle}>Occult</Text>
-          <Text style={styles.supportingSealName}>{occult.name}</Text>
-          <Text style={styles.supportingSealColor}>{occult.color}</Text>
-        </View>
       </View>
     </View>
   );
@@ -147,12 +183,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#666',
   },
-  sealName: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#3498db',
-    marginBottom: 8,
-  },
   sealColor: {
     fontSize: 14,
     color: '#666',
@@ -177,26 +207,82 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#666',
   },
-  supportingSeal: {
-    backgroundColor: '#f8f9fa',
-    padding: 12,
-    borderRadius: 8,
-    marginBottom: 8,
+  // Seal Cross Pattern Styles
+  sealCrossContainer: {
+    backgroundColor: '#fff',
+    padding: 20,
+    borderRadius: 12,
+    marginBottom: 16,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+    alignItems: 'center',
   },
-  supportingSealTitle: {
+  guideContainer: {
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  middleRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    width: '100%',
+    marginBottom: 20,
+  },
+  challengeContainer: {
+    alignItems: 'center',
+    flex: 1,
+  },
+  currentSealContainer: {
+    alignItems: 'center',
+    flex: 1,
+    marginHorizontal: 10,
+  },
+  allyContainer: {
+    alignItems: 'center',
+    flex: 1,
+  },
+  occultContainer: {
+    alignItems: 'center',
+  },
+  sealLabel: {
+    fontSize: 12,
+    fontWeight: 'bold',
+    color: '#000000',
+    marginBottom: 8,
+    textAlign: 'center',
+  },
+  currentSealLabel: {
     fontSize: 14,
     fontWeight: 'bold',
-    color: '#2c3e50',
-    marginBottom: 4,
+    color: '#000000',
+    marginBottom: 8,
+    textAlign: 'center',
   },
-  supportingSealName: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#34495e',
-    marginBottom: 2,
+  sealImage: {
+    width: 60,
+    height: 60,
+    marginBottom: 8,
+    resizeMode: 'contain',
   },
-  supportingSealColor: {
+  currentSealImage: {
+    width: 80,
+    height: 80,
+    marginBottom: 8,
+    resizeMode: 'contain',
+  },
+  sealName: {
     fontSize: 12,
-    color: '#7f8c8d',
+    fontWeight: '600',
+    color: '#000000',
+    textAlign: 'center',
+  },
+  currentSealName: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#000000',
+    textAlign: 'center',
   },
 });
