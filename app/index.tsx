@@ -43,7 +43,7 @@ export default function Home() {
   return (
     <>
       <Stack.Screen options={{ 
-        title: isDayOutOfTime ? "Day Out of Time" : currentTzolkinDay?.signature || "Tzolkin Day"
+        title: isDayOutOfTime ? "Day Out of Time" : `${currentTzolkinDay?.dayNumber} - ${currentTzolkinDay?.signature}` || "Tzolkin Day"
       }} />
       <GestureHandlerRootView style={styles.container}>
         <PanGestureHandler onHandlerStateChange={onGestureEvent}>

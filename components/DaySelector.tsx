@@ -30,9 +30,6 @@ export function DaySelector({ tzolkinDay, date, onDateChange }: DaySelectorProps
   return (
     <View style={styles.container}>
       <View style={styles.daySelector}>
-        <Text style={styles.dayNumber}>
-          {tzolkinDay ? `Day ${tzolkinDay.dayNumber}` : 'Day Out of Time'}
-        </Text>
         <TouchableOpacity
           style={styles.datePickerButton}
           onPress={() => setShowDatePicker(true)}
@@ -93,17 +90,12 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     zIndex: 1000,
+    paddingBottom: 20,
   },
   daySelector: {
     padding: 16,
     alignItems: 'center',
     backgroundColor: '#f8f9fa',
-  },
-  dayNumber: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#2c3e50',
-    marginBottom: 12,
   },
   datePickerButton: {
     width: 200,

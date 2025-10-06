@@ -92,7 +92,7 @@ export function TzolkinDayDisplay({ tzolkinDay }: TzolkinDayDisplayProps) {
       {/* Solar Seal */}
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Solar Seal</Text>
-        <Text style={styles.sealName}>{solarSeal.name}</Text>
+        <Text style={styles.solarSealName}>{solarSeal.name}</Text>
         <Text style={styles.sealColor}>Color: {solarSeal.color}</Text>
         <Text style={styles.sealElement}>Element: {solarSeal.element}</Text>
         <Text style={styles.sealPower}>Power: {solarSeal.power}</Text>
@@ -125,6 +125,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: '#2c3e50',
     marginBottom: 12,
+    textAlign: 'left',
   },
   toneName: {
     fontSize: 20,
@@ -169,6 +170,13 @@ const styles = StyleSheet.create({
   sealEssence: {
     fontSize: 14,
     color: '#666',
+  },
+  solarSealName: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#e74c3c',
+    marginBottom: 8,
+    textAlign: 'left',
   },
   // Seal Cross Pattern Styles
   sealCrossContainer: {
